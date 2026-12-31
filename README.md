@@ -10,7 +10,7 @@ _прим. версия 1.3 требует PHP 7.2+ и monolog ^2.9. monolog 3.x
 * Каждый день логи пишутся в отдельный файл вида YYYY-MM-DD.log
 * Автоматическое удаление файлов логов старше N дней
 * Конфигурирование через глобальные переменные $_ENV, например с помощью [Dotenv](https://dev.1c-bitrix.ru/community/webdev/user/42376/blog/39344/)
-* Аварийный лог inner_error.log для ошибок самого логгера 
+* Аварийный лог inner_error.log для ошибок самого логгера
 
 ## Установка
 ```bash
@@ -92,53 +92,16 @@ Stack trace:
 #5 {main}
 ------------------------------------------------------------------------
 ```
-# Отправка ошибок в Telegram
-Для оперативной реакции на ошибки, необходимо узнавать о них сразу, как только они возникли. Одним из удобных способов 
-является отправка ошибок в чат Telegram. О возникновении ошибки на сайте немедленно будут проинформированы все участники чата.
+# Отправка ошибок в Telegram удалена (версия 1.4)
+Начиная с версии 1.4 отправка сообщений в Telegram полностью удалена: `api.telegram.org` недоступен в России без VPN,
+а попытка отправить сообщение занимала время запроса и писала ошибку в `log/monolog_error.log`.
 
-## Настройка Telegram
-Необходимо создать бота в телеграм с помощью [@BotFather](https://core.telegram.org/bots#3-how-do-i-create-a-bot). Для бота мы получим 
-API Token вида `000000000:XXXXXXXXXXXXXXXXXXXX`. Далее нужно создать чат, в который бот будет писать сообщения, и добавить бота администратором в этот чат.
-Второй параметр, который нам необходимо получить - это ChatID. Получить его можно выполнив запрос вида `https://api.telegram.org/botXXX:YYYYY/getUpdates`,
-где `XXX:YYYYY` - это API Token бота. В ответ будет json, из которого нужно получить ChatID.
-
-**Пример ответа**
-```json
-{"ok":true,"result":[{"update_id":81329501,
-"message":{"message_id":975,"from":{"id":962548471,"is_bot":false,"first_name":"Trajano","last_name":"Roberto","username":"TrajanoRoberto","language_code":"en"},"chat":{"id":-1001202656383,"title":"R\u00e1dioRN - A voz da na\u00e7\u00e3o!","type":"supergroup"},"date":1587454914,"left_chat_participant":{"id":1215098445,"is_bot":true,"first_name":"MediaFlamengoRawBot","username":"MediaFlamengoRawBot"},"left_chat_member":{"id":1215098445,"is_bot":true,"first_name":"MediaFlamengoRawBot","username":"MediaFlamengoRawBot"}}},{"update_id":81329502,
-"message":{"message_id":976,"from":{"id":962548471,"is_bot":false,"first_name":"Trajano","last_name":"Roberto","username":"TrajanoRoberto","language_code":"en"},"chat":{"id":-1001202656383,"title":"R\u00e1dioRN - A voz da na\u00e7\u00e3o!","type":"supergroup"},"date":1587454932,"new_chat_participant":{"id":1215098445,"is_bot":true,"first_name":"MediaFlamengoRawBot","username":"MediaFlamengoRawBot"},"new_chat_member":{"id":1215098445,"is_bot":true,"first_name":"MediaFlamengoRawBot","username":"MediaFlamengoRawBot"},"new_chat_members":[{"id":1215098445,"is_bot":true,"first_name":"MediaFlamengoRawBot","username":"MediaFlamengoRawBot"}]}}]}
-```
-нас интересует **"chat":{"id":-1001202656383,"title"...** ChatID это `-1001202656383`
-
-## Настройка BxMonolog
-За настройку параметров отправки сообщений в Telegram отвечают следующие параметры $_ENV
-* **APP_LOG_TELEGRAM** - включить/выключить отправку в Telegram. Должно быть установлено в **1**, или **true**, или **on**
-* **APP_LOG_TELEGRAM_KEY** - API Token бота
-* **APP_LOG_TELEGRAM_CHATID** - ChatID
-
-## Отправка в Telegram
-Для отправки сообщение в телеграм, реализован метод telegram, аналогичный методу log в PSR-3
-```php
-$log = new \App\Log('test');
-try {
-    // my code
-} catch(Exception $e) {
-    $log->telegram(\Psr\Log\LogLevel::ERROR, $e, ['source' => 'my code error'])
-}
-```
-Результатом будет запись ошибки в лог и сообщение в Telegram, начинающееся с _my code error_ и содержащее текст ошибки, имя файла. Также можно писать любой текст.
-По умолчанию включен формат отправки HTML, включены уведомления, отключена ссылка на просмотр сообщения в вебе. Указывать source не обязательно. 
-
-### Настройки, которые можно передавать через массив context
-* source - начало сообщения в Telegram
-* parse_mode - по умолчанию HTML, но может быть null, Markdown, MarkdownV2
-* disable_notification - boolean, по умолчанию false
-* disable_preview - boolean, по умолчанию true
-
-Также можно получить экземпляр логгера, с настройками по умолчанию, только для отправки сообщений в Telegram
-```php
-$log = new \App\Log('telegram-messenger');
-```
+Что изменилось:
+* удалён канал `telegram-messenger` и вся логика `TelegramBotHandler`
+* удалены настройки `APP_LOG_TELEGRAM`, `APP_LOG_TELEGRAM_KEY`, `APP_LOG_TELEGRAM_CHATID`, `APP_LOG_NO_TELEGRAM`
+* удалён метод `FormatHelper::stringfyTelegramMessage()`
+* ошибки ядра Битрикса пишутся в файловый лог с уровнем `CRITICAL`
+* метод `Log::telegram()` оставлен как алиас `log()` для совместимости со старым кодом и пишет в файловый лог
 
 # Очистка логов
 Для периодической очистки логов можно использовать метод 

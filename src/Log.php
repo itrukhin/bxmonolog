@@ -172,27 +172,17 @@ class Log implements LoggerInterface {
     }
 
     /**
+     * Telegram delivery is removed: api.telegram.org is unreachable from Russia without a VPN.
+     * The method is kept as an alias of log() so existing call sites keep working,
+     * and only write to the log file.
+     *
      * @param mixed $level
      * @param mixed $message
      * @param array $context
      */
     public function telegram($level, $message, $context = []): void
     {
-        if (!$this->isDebugEnabled($level)) {
-            return;
-        }
         $this->log($level, $message, $context);
-
-        $logger = LoggerFactory::getInstance(LoggerFactory::TELEGRAM_CHANNEL, $context);
-
-        if($logger) {
-            try {
-                $message = FormatHelper::stringfyTelegramMessage($message, (array) $context);
-                $logger->log($level, $message, (array) $context);
-            } catch (\Exception $e) {
-                $this->logInnerException($e);
-            }
-        }
     }
 
     /**

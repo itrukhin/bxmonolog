@@ -3,9 +3,7 @@ namespace App\Monolog;
 
 use App\Log;
 use Bitrix\Main\Diag\Debug;
-use Bitrix\Main\Diag\ExceptionHandler;
 use Monolog\Logger;
-use Psr\Log\LogLevel;
 
 class ExceptionHandlerLog extends \Bitrix\Main\Diag\ExceptionHandlerLog {
 
@@ -49,27 +47,8 @@ class ExceptionHandlerLog extends \Bitrix\Main\Diag\ExceptionHandlerLog {
             if($logType == \Bitrix\Main\Diag\ExceptionHandlerLog::LOW_PRIORITY_ERROR) {
                 $log->error($exception, $this->context);
             } else {
-                $telegramBlocked = false;
-                $noTelegram = ($_ENV['APP_LOG_NO_TELEGRAM'] ?? '');
-                if($noTelegram) {
-                    $blockStrings = explode('|', $noTelegram);
-                    foreach($blockStrings as $blockString) {
-                        $blockString = trim($blockString);
-                        if($blockString === '') {
-                            continue;
-                        }
-                        if(stripos((string) $exception, $blockString) !== false) {
-                            $telegramBlocked = true;
-                            break;
-                        }
-                    }
-                }
-                if($telegramBlocked) {
-                    $log->error($exception, $this->context);
-                } else {
-                    $this->context['source'] = self::logTypeToString($logType);
-                    $log->telegram(LogLevel::CRITICAL, $exception, $this->context);
-                }
+                $this->context['source'] = self::logTypeToString($logType);
+                $log->critical($exception, $this->context);
             }
 
         } catch(\Exception $e) {
