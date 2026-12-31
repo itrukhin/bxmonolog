@@ -50,10 +50,15 @@ class ExceptionHandlerLog extends \Bitrix\Main\Diag\ExceptionHandlerLog {
                 $log->error($exception, $this->context);
             } else {
                 $telegramBlocked = false;
-                if($_ENV['APP_LOG_NO_TELEGRAM']) {
-                    $blockStrings = explode('|', $_ENV['APP_LOG_NO_TELEGRAM']);
+                $noTelegram = ($_ENV['APP_LOG_NO_TELEGRAM'] ?? '');
+                if($noTelegram) {
+                    $blockStrings = explode('|', $noTelegram);
                     foreach($blockStrings as $blockString) {
-                        if(stripos($exception, $blockString) !== false) {
+                        $blockString = trim($blockString);
+                        if($blockString === '') {
+                            continue;
+                        }
+                        if(stripos((string) $exception, $blockString) !== false) {
                             $telegramBlocked = true;
                             break;
                         }

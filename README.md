@@ -1,8 +1,7 @@
 # Адаптер [Monolog](https://github.com/Seldaek/monolog) для 1С-Битрикс
 
-[![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/itrukhin/bxmonolog/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/itrukhin/bxmonolog/?branch=master)
-[![Build Status](https://scrutinizer-ci.com/g/itrukhin/bxmonolog/badges/build.png?b=master)](https://scrutinizer-ci.com/g/itrukhin/bxmonolog/build-status/master)
-[![Code Intelligence Status](https://scrutinizer-ci.com/g/itrukhin/bxmonolog/badges/code-intelligence.svg?b=master)](https://scrutinizer-ci.com/code-intelligence)
+_прим. версия 1.2 требует PHP 7.2+ и monolog ^2.9. monolog 3.x не поддерживается: он требует PHP 8.1+
+и передает в форматтер объект LogRecord вместо массива_
 
 Адаптер позволяет организовать запись и хранение файлов логов в Битриксе. Основные возможности:
 * Хранение всех логов в выделенной специальной папке на сервере

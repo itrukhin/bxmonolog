@@ -2,8 +2,8 @@
     "type": "library",
     "name": "itrukhin/bxmonolog",
     "description": "Monolog logger for 1C-Bitrix",
-    "keywords": ["bitrix", "bitrix-cms", "1c-bitrix","monolog", "logging"],
-    "homepage": "https://github.com/itrukhin/bxmonolog.git",
+    "keywords": ["bitrix", "bitrix-cms", "1c-bitrix", "monolog", "logging"],
+    "homepage": "https://github.com/itrukhin/bxmonolog",
     "license": "MIT",
     "authors": [{
         "name": "Ivan Trukhin",
@@ -11,7 +11,9 @@
         "homepage": "https://itrukhin.ru/"
     }],
     "require": {
-        "monolog/monolog": "2.*"
+        "php": ">=7.2",
+        "ext-json": "*",
+        "monolog/monolog": "^2.9"
     },
     "autoload": {
         "psr-4": {

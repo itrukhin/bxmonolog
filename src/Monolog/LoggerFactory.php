@@ -69,7 +69,7 @@ class LoggerFactory {
 
         } else {
 
-            $logPath = $_SERVER['DOCUMENT_ROOT'] . ($_ENV['APP_LOG_FOLDER'] ?: '/log/');
+            $logPath = ($_SERVER['DOCUMENT_ROOT'] ?? '') . (($_ENV['APP_LOG_FOLDER'] ?? '') ?: '/log/');
             $logPath .= $channel . '/' . date('Y-m-d') . '.log';
             $logDir = pathinfo($logPath, PATHINFO_DIRNAME);
             if(!file_exists($logDir)) {

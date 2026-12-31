@@ -3,7 +3,6 @@ namespace App;
 
 use App\Monolog\FormatHelper;
 use App\Monolog\LoggerFactory;
-use Bitrix\Main\Diag\Debug;
 use Monolog\Logger;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
@@ -20,7 +19,7 @@ class Log implements LoggerInterface {
         if(!empty($channel)) {
             $this->channel = $channel;
         } else {
-            $this->channel = ($_ENV['APP_LOG_BITRIX_CHANNEL'] ?: 'bitrix');
+            $this->channel = ($_ENV['APP_LOG_BITRIX_CHANNEL'] ?? '') ?: 'bitrix';
         }
     }
 
@@ -189,7 +188,7 @@ class Log implements LoggerInterface {
         if($logger) {
             try {
                 $message = FormatHelper::stringfyTelegramMessage($message, (array) $context);
-                $logger->log($level, $message, $context);
+                $logger->log($level, $message, (array) $context);
             } catch (\Exception $e) {
                 $this->logInnerException($e);
             }
@@ -208,7 +207,7 @@ class Log implements LoggerInterface {
 
         $level = Logger::toMonologLevel($level);
 
-        $minDebugLevel = ($_ENV['APP_DEBUG_LEVEL'] ?: LogLevel::DEBUG);
+        $minDebugLevel = ($_ENV['APP_DEBUG_LEVEL'] ?? '') ?: LogLevel::DEBUG;
         $minDebugLevel = Logger::toMonologLevel($minDebugLevel);
 
         if($level >= $minDebugLevel) {
@@ -224,7 +223,7 @@ class Log implements LoggerInterface {
     {
         //there may be too many open files
         try {
-            $logPath = $_SERVER['DOCUMENT_ROOT'] . ($_ENV['APP_LOG_FOLDER'] ?: '/log/');
+            $logPath = ($_SERVER['DOCUMENT_ROOT'] ?? '') . (($_ENV['APP_LOG_FOLDER'] ?? '') ?: '/log/');
             $logPath = rtrim($logPath, "/");
             file_put_contents($logPath . '/monolog_error.log', (string) $exception);
         } catch(\Exception $e) {
@@ -234,8 +233,9 @@ class Log implements LoggerInterface {
 
     public static function cleanLogs($daysAgo = 15) {
 
-        $logPath = $_SERVER['DOCUMENT_ROOT'] . ($_ENV['APP_LOG_FOLDER'] ?: '/log/');
-        $command = sprintf("find %s -mindepth 1 -type f -mtime +%d | xargs rm", $logPath, $daysAgo);
+        $daysAgo = (int) $daysAgo;
+        $logPath = ($_SERVER['DOCUMENT_ROOT'] ?? '') . (($_ENV['APP_LOG_FOLDER'] ?? '') ?: '/log/');
+        $command = sprintf("find %s -mindepth 1 -type f -mtime +%d | xargs rm", escapeshellarg($logPath), $daysAgo);
         exec($command);
         return sprintf('\App\Log::cleanLogs(%d);', $daysAgo);
     }
